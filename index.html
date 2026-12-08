@@ -74,6 +74,11 @@
      （りんご・カニ・月はトップのマークボタンだけ）。
      なみなみしているタイトルは中央に配置する */
   .sec-head{display:flex; align-items:center; justify-content:center; text-align:center}
+  /* 隠しコーナーのなみなみタイトルだけ配置を変える：
+     旅は右端（右寄せ）から16px内側、ねごとは左端（左寄せ）から16px内側。
+     トップの3コーナー（チャンス・NEWS・おとりよせGET）は中央のまま */
+  #travel .sec-head{justify-content:flex-end; text-align:right; padding-right:16px}
+  #diary .sec-head{justify-content:flex-start; text-align:left; padding-left:16px}
   @keyframes bob{from{transform:translateY(0)} to{transform:translateY(-4px)}}
   .sec-head h2{
     font-size:clamp(19px, 5vw, 25px);
@@ -558,7 +563,7 @@
   }
 
   /* 隠しコーナー（それぞれのマークボタンの下に表示。タイトルだけでマークなし。
-     なみなみタイトルは他のコーナーと同じく中央に配置する） */
+     なみなみタイトルは旅が右端、ねごとが左端に配置する） */
   section[hidden]{display:none}
   #diary, #travel{margin-top:28px; scroll-margin-top:84px}
   #diary:not([hidden]) + #travel{margin-top:64px}
