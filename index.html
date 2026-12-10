@@ -41,11 +41,11 @@
   /* トップのマーク（ロゴと「つくってあそんでとてもよく寝る」の下に、
      投稿ページみたいにりんご→カニ→月の3つだけ並べる。
      青四角42pxは固定で、中の白いマークだけ左から0.15秒ずつ遅らせて
-     上下にカクカク動かす。最初は3コーナーとも隠れていて、
-     押したマークのコーナーだけが下に表示される。別のマークを押したら
-     表示が切り替わり、同じマークをもう一度押したら閉じる。
-     選んだマークには、青四角の縁ぴったりに白い枠を付ける
-     （白い枠と青四角の間にすき間を作らない）） */
+     上下にカクカク動かす。3コーナー（おやすみチャンス・OYSM NEWS・
+     おとりよせGET）は最初から全部、順番通りに縦に並べて常時表示し、
+     マークボタンは押したらそのコーナーの位置までページ内ジャンプ
+     （スクロール移動）するナビゲーションにする。ボタンを押しても
+     コーナーは閉じたり切り替わったりせず、選択中の白い囲いも付けない） */
   .mark-nav{
     display:flex; flex-wrap:wrap; justify-content:center;
     gap:14px; margin-top:36px;
@@ -62,16 +62,21 @@
   }
   .mark-btn:nth-child(2) svg{animation-delay:.15s}
   .mark-btn:nth-child(3) svg{animation-delay:.3s}
-  .mark-btn[aria-pressed="true"]{outline:3px solid var(--white); outline-offset:0}
   .mark-btn:focus-visible{outline:3px solid var(--pink); outline-offset:3px}
 
   /* コーナー */
   section{margin-top:64px}
-  /* りんご・カニ・月の各コーナーは、トップのマークボタンから
-     なみなみタイトルまでの間隔を3コーナーとも同じ30pxに統一する
-     （OYSM NEWSだけ狭くしていた例外は無くす） */
-  #chance, #news, #shop{margin-top:30px}
-  /* 押して出てくるコーナーにはタイトル横のマークは載せない
+  /* 3コーナーは常時表示で縦に並べる。最初のコーナー（おやすみチャンス）は
+     トップのマークボタンからなみなみタイトルまで42px、
+     おやすみチャンスからOYSM NEWSまでは0px、
+     OYSM NEWSからおとりよせGETまでは42pxあける。
+     マークボタンからジャンプしたとき、
+     タイトルが画面の端に張り付かないよう少し余白を持たせる */
+  #chance{margin-top:42px}
+  #news{margin-top:0px}
+  #shop{margin-top:42px}
+  #chance, #news, #shop{scroll-margin-top:20px}
+  /* 常時表示のコーナーにはタイトル横のマークは載せない
      （りんご・カニ・月はトップのマークボタンだけ）。
      なみなみしているタイトルは中央に配置する */
   .sec-head{display:flex; align-items:center; justify-content:center; text-align:center}
@@ -297,17 +302,22 @@
   /* memories（終わって4日たったイベントの表。入口は枠外の右下、
      コーナーのタイトルマークと同じ青四角42pxに、旅の分類マークと同じ白い花マーク。
      青四角は固定で、中のマークだけカクカク上下に動く） */
-  .memories{margin-top:14px; text-align:right}
+  .memories{margin-top:8px; text-align:right}
   .memories[hidden]{display:none}
   .memories-btn{
     width:42px; height:42px; border:none; padding:0;
     background:var(--blue); color:var(--white);
     display:inline-grid; place-items:center;
   }
+  /* 花マークは青四角の中で中央位置に戻す。
+     青四角（42px）の大きさ・右下の横位置はそのまま、ボタン全体の位置だけ
+     上の .memories の margin-top を 14px → 8px にして 6px 上にずらす。
+     花の上下アニメーションは元の中央位置を基準に今まで通りカクカク動く */
   .memories-btn svg{
     width:28px; height:28px;
-    animation:bob .9s steps(2, end) infinite alternate;
+    animation:bob-mem .9s steps(2, end) infinite alternate;
   }
+  @keyframes bob-mem{from{transform:translateY(0)} to{transform:translateY(-4px)}}
   .memories-btn:focus-visible{outline:3px solid var(--white); outline-offset:3px}
   /* memories の別ページ（緑背景、枠なし。上に「memories」のタイトル、
      その下に年ごとの表。×印は赤四角） */
@@ -522,13 +532,9 @@
   .slot:focus-visible{outline:3px solid var(--white); outline-offset:3px}
   .slot svg{width:15px; height:15px; flex:none}
 
-  /* インスタ（隠れる3コーナーの外に置き、どのコーナーを開いていても、
-     どれも開いていなくても常に見えるようにする）。
-     おやすみチャンスを開いている時だけ、コーナーの下とインスタマークの
-     間隔を52px→24pxに狭める（OYSM NEWS・おとりよせGETを開いている時と、
-     どれも開いていない時は52pxのまま） */
+  /* インスタ（常時表示の3コーナーの下に置き、常に見えるようにする）。
+     最後のコーナー（おとりよせGET）の下とインスタマークの間隔は52px */
   .corner-insta{text-align:center; margin-top:52px}
-  #chance:not([hidden]) ~ .corner-insta{margin-top:24px}
   .insta{
     display:inline-grid; place-items:center;
     width:46px; height:46px;
@@ -582,13 +588,13 @@
     <p class="tagline">つくってあそんでとてもよく寝る</p>
   </header>
 
-  <nav class="mark-nav" aria-label="コーナーを選ぶ">
-    <button type="button" class="mark-btn" data-corner-toggle="chance" data-name="おやすみチャンス" aria-pressed="false" aria-expanded="false" aria-controls="chance" aria-label="おやすみチャンスを開く"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 8.6c-1.2-1.7-3.8-2.3-6-1.2C3.2 9 2.4 12.8 4.2 16.2C5 19 7.4 20.8 10.2 20.8C11 20.8 11.5 20.6 12 20.6C12.5 20.6 13 20.8 13.8 20.8C16.6 20.8 19 19 19.8 16.2c1.8-3.4 1-7.2-1.8-8.8-2.2-1.1-4.8-.5-6 1.2z" fill="#fff" transform="translate(11 13.8) scale(.9) translate(-11 -13.8)"/><path d="M12 8.6V2.6"/><path d="M12 3.6c2-1.7 5-1.7 7 0-2 1.7-5 1.7-7 0z" fill="#fff" transform="translate(.55 -.4)"/></svg></button>
-    <button type="button" class="mark-btn" data-corner-toggle="news" data-name="OYSM NEWS" aria-pressed="false" aria-expanded="false" aria-controls="news" aria-label="OYSM NEWSを開く"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M6.4 2.8 3.8 4.8C2.5 5.9 2.1 7.7 2.9 9.1c.8 1.4 2.7 1.6 3.8.6.8-.8.8-2.1.4-3.3L5 5.9z"/><path d="M17.6 2.8l2.6 2c1.3 1.1 1.7 2.9.9 4.3-.8 1.4-2.7 1.6-3.8.6-.8-.8-.8-2.1-.4-3.3l2.1-.5z"/><rect x="8.5" y="11.8" width="7" height="6.4" fill="#fff"/><circle cx="10.7" cy="9.7" r="1.05" fill="#fff" stroke="none"/><circle cx="13.3" cy="9.7" r="1.05" fill="#fff" stroke="none"/><path d="M6.1 13.2H2.3"/><path d="M6.1 16H2.3"/><path d="M6.1 18.8H2.3"/><path d="M17.9 13.2h3.8"/><path d="M17.9 16h3.8"/><path d="M17.9 18.8h3.8"/></svg></button>
-    <button type="button" class="mark-btn" data-corner-toggle="shop" data-name="おとりよせGET" aria-pressed="false" aria-expanded="false" aria-controls="shop" aria-label="おとりよせGETを開く"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.1 3.8A9.5 9.5 0 1 0 19.1 20.2A8.3 8.3 0 0 1 19.1 3.8Z" transform="translate(1.5 1.5) rotate(-135 12 12)"/></svg></button>
+  <nav class="mark-nav" aria-label="コーナーへ移動">
+    <button type="button" class="mark-btn" data-corner-link="chance" aria-label="おやすみチャンスへ移動"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 8.6c-1.2-1.7-3.8-2.3-6-1.2C3.2 9 2.4 12.8 4.2 16.2C5 19 7.4 20.8 10.2 20.8C11 20.8 11.5 20.6 12 20.6C12.5 20.6 13 20.8 13.8 20.8C16.6 20.8 19 19 19.8 16.2c1.8-3.4 1-7.2-1.8-8.8-2.2-1.1-4.8-.5-6 1.2z" fill="#fff" transform="translate(11 13.8) scale(.9) translate(-11 -13.8)"/><path d="M12 8.6V2.6"/><path d="M12 3.6c2-1.7 5-1.7 7 0-2 1.7-5 1.7-7 0z" fill="#fff" transform="translate(.55 -.4)"/></svg></button>
+    <button type="button" class="mark-btn" data-corner-link="news" aria-label="OYSM NEWSへ移動"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M6.4 2.8 3.8 4.8C2.5 5.9 2.1 7.7 2.9 9.1c.8 1.4 2.7 1.6 3.8.6.8-.8.8-2.1.4-3.3L5 5.9z"/><path d="M17.6 2.8l2.6 2c1.3 1.1 1.7 2.9.9 4.3-.8 1.4-2.7 1.6-3.8.6-.8-.8-.8-2.1-.4-3.3l2.1-.5z"/><rect x="8.5" y="11.8" width="7" height="6.4" fill="#fff"/><circle cx="10.7" cy="9.7" r="1.05" fill="#fff" stroke="none"/><circle cx="13.3" cy="9.7" r="1.05" fill="#fff" stroke="none"/><path d="M6.1 13.2H2.3"/><path d="M6.1 16H2.3"/><path d="M6.1 18.8H2.3"/><path d="M17.9 13.2h3.8"/><path d="M17.9 16h3.8"/><path d="M17.9 18.8h3.8"/></svg></button>
+    <button type="button" class="mark-btn" data-corner-link="shop" aria-label="おとりよせGETへ移動"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.1 3.8A9.5 9.5 0 1 0 19.1 20.2A8.3 8.3 0 0 1 19.1 3.8Z" transform="translate(1.5 1.5) rotate(-135 12 12)"/></svg></button>
   </nav>
 
-  <section id="chance" aria-labelledby="chance-h" hidden>
+  <section id="chance" aria-labelledby="chance-h">
     <div class="sec-head">
       <h2 id="chance-h">おやすみチャンス</h2>
     </div>
@@ -663,7 +669,7 @@
     </div>
   </section>
 
-  <section id="news" class="news-section" aria-labelledby="news-h" hidden>
+  <section id="news" class="news-section" aria-labelledby="news-h">
     <div class="sec-head">
       <h2 id="news-h">OYSM NEWS</h2>
     </div>
@@ -679,7 +685,7 @@
     </div>
   </section>
 
-  <section id="shop" aria-labelledby="shop-h" hidden>
+  <section id="shop" aria-labelledby="shop-h">
     <div class="sec-head">
       <h2 id="shop-h">おとりよせGET</h2>
     </div>
@@ -694,8 +700,8 @@
     </div>
   </section>
 
-  <!-- インスタは隠れる3コーナー（おやすみチャンス・OYSM NEWS・おとりよせGET）の
-       外に置く。コーナーの中に入れると、そのコーナーを開くまで見えなくなるため -->
+  <!-- インスタは常時表示の3コーナー（おやすみチャンス・OYSM NEWS・おとりよせGET）の
+       下に置き、常に見えるようにする -->
   <div class="corner-insta">
     <a class="insta" href="https://www.instagram.com/oyasumiclub/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg>
@@ -1422,27 +1428,18 @@
   });
 
   /* トップのマーク（りんご＝おやすみチャンス、カニ＝OYSM NEWS、
-     月＝おとりよせGET）は、最初は3コーナーとも隠れていて、
-     押したマークのコーナーだけが下に表示される。別のマークを押したら
-     表示が切り替わり、同じマークをもう一度押したら閉じる。
-     選んだマークには白い枠が付く（aria-pressed）。
-     一番下のティーカップ・音符（ねごと／旅）とは別々に動く */
-  var markBtns = document.querySelectorAll("[data-corner-toggle]");
-  function setMarkCorner(btn, panel, open) {
-    panel.hidden = !open;
-    btn.setAttribute("aria-pressed", open ? "true" : "false");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-    btn.setAttribute("aria-label", btn.getAttribute("data-name") + (open ? "を閉じる" : "を開く"));
-  }
+     月＝おとりよせGET）はページ内ジャンプのナビゲーション。
+     3コーナーは最初から全部常時表示で、ボタンを押したら
+     そのコーナーの位置までスクロール移動するだけにする。
+     コーナーが閉じたり切り替わったりはせず、選択中の白い囲いも付けない。
+     一番下のティーカップ・音符（ねごと／旅）の開閉とは別々に動く */
+  var markBtns = document.querySelectorAll("[data-corner-link]");
   Array.prototype.forEach.call(markBtns, function (btn) {
-    var panel = document.getElementById(btn.getAttribute("data-corner-toggle"));
+    var panel = document.getElementById(btn.getAttribute("data-corner-link"));
+    if (!panel) return;
     btn.addEventListener("click", function () {
-      var open = panel.hidden;
-      Array.prototype.forEach.call(markBtns, function (otherBtn) {
-        if (otherBtn === btn) return;
-        setMarkCorner(otherBtn, document.getElementById(otherBtn.getAttribute("data-corner-toggle")), false);
-      });
-      setMarkCorner(btn, panel, open);
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
   });
 
