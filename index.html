@@ -83,12 +83,12 @@
      トップのマークボタンからなみなみタイトルまで42px、
      おやすみチャンスからOYSM NEWSまでは0px、
      OYSM NEWSからおとりよせGETまでは42pxあける。
-     マークボタンからジャンプしたとき、
-     タイトルが画面の端に張り付かないよう少し余白を持たせる */
+     マークボタンからジャンプしたときは、そのコーナーの中心が
+     画面の縦の中央に来るようにスクロールする（scrollIntoView の block:'center'）。
+     中央までスクロールできないページ下端近くでは行ける所まででよい */
   #chance{margin-top:42px}
   #news{margin-top:0px}
   #shop{margin-top:42px}
-  #chance, #news, #shop{scroll-margin-top:20px}
   /* 常時表示のコーナーにはタイトル横のマークは載せない
      （りんご・カニ・月はトップのマークボタンだけ）。
      なみなみしているタイトルは中央に配置する */
@@ -1471,7 +1471,7 @@
     if (!panel) return;
     btn.addEventListener("click", function () {
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     });
   });
 
