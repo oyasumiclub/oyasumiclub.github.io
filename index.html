@@ -25,6 +25,19 @@
   h1,h2{margin:0; font-weight:700; line-height:1.3}
   button{font:inherit; cursor:pointer}
 
+  /* 画像の保存しにくさ対策（ページ内のすべての img に自動で効く）：
+     スマホで長押ししても「画像を保存」などのコールアウトを出さない、
+     画像を選択状態にしない、ドラッグで取り出せないようにする。
+     右クリック／長押しメニューの無効化とドラッグ開始の防止は
+     下のスクリプト冒頭のイベント委任でまとめて行う。
+     画像の見た目・大きさ・画質やタップ操作は変えない */
+  img{
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+
   main{max-width:780px; margin:0 auto; padding:56px 16px 76px}
 
   /* ロゴ */
@@ -634,6 +647,9 @@
              投稿ページから新しく投稿されるものも同じにする
              （今後追加されるチャンスの詳細ページ写真も長い辺800px・JPEG品質0.6、
              memories 用は長い辺480px・JPEG品質0.45）。
+             画像の保存しにくさ対策（長押し・右クリック・ドラッグの防止）は
+             CSSとスクリプト冒頭の共通仕組みで全 img に自動で効くので、
+             新しく追加する画像に個別の設定は不要。
              トップの行の形は、出店スケジュールは青四角の直角のまま、
              通販スケジュールだけ両端を丸くする（ピル型。chance-item-center と
              data-no-memories を付けると自動で丸くなる）。
@@ -998,6 +1014,22 @@
 </template>
 
 <script>
+  /* 画像の保存しにくさ対策（イベント委任）：
+     ページ内のどの img の上でも、右クリック／長押しの
+     コンテキストメニュー（「画像を保存」など）と、
+     ドラッグしての取り出しを止める。委任で document に付けるので、
+     投稿で後から追加・生成される画像にも自動で効く。
+     既にある画像には draggable=false も付けておく。
+     タップやクリックなど他の操作には触らない */
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target && e.target.tagName === "IMG") e.preventDefault();
+  });
+  document.addEventListener("dragstart", function (e) {
+    if (e.target && e.target.tagName === "IMG") e.preventDefault();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("img"), function (img) {
+    img.draggable = false;
+  });
   /* 曜日は詳細文にだけ載せ、トップには載せない。
      おやすみチャンスのトップの各行と OYSM NEWS・ねごとのトップの表の日付は
      曜日なし（例：「12/5」「12/19-20」「12/8」）にし、
